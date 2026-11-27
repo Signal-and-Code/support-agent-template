@@ -77,36 +77,34 @@ A model your company hasn't approved fails with `model_not_allowed`. Calls are t
 toward its `budgetUsd` (a monthly budget for the agent, not per run).
 A call counts toward a run's cost when it sends the header
 `X-Codiedev-Run-Id: $CODIEDEV_RUN_ID`. `agents.openai()` does; for any other
-client or tool, add the header yourself (see opencode below).
+client or tool, add the header yourself (Codie, below, does it for you).
 
 **Dependencies** from `package.json` install into `/agent/node_modules`, so
 their binaries are in `/agent/node_modules/.bin`. Python packages are importable
 as usual. A Python agent can have a `package.json` too (both install).
 
-## Outside tools (opencode, aider, Codex CLI…)
+## A coding agent inside a run (Codie)
 
-Any tool that speaks the OpenAI API works: point it at `OPENAI_BASE_URL` with
-`OPENAI_API_KEY`. For example, opencode as a coding agent inside a run
-(`"opencode-ai"` in package.json, `"timeoutSec": 3600` and `"cpu": 2,
-"memoryMb": 4096` in agent.json):
+For an agent that edits code, use Codie, Codiedev's coding harness: the same
+`codie` your team runs locally, on OpenCode (`codie run`) or pi
+(`codie --pi -p`). Inside a run it signs in with the agent's key, only offers
+your company's approved models, and bills every model call to the run. Add
+`"codiedev"` to package.json with the engine you use at the version Codie
+pins (`"opencode-ai": "1.18.4"` for OpenCode, `"@mariozechner/pi-coding-agent":
+"0.73.1"` for pi), and set `"timeoutSec": 3600`, `"cpu": 2` and
+`"memoryMb": 4096` in agent.json:
 
 ```python
-import json, os, subprocess
-config = {
-    "$schema": "https://opencode.ai/config.json",
-    "autoupdate": False, "share": "disabled", "permission": "allow",
-    "provider": {"codiedev": {
-        "npm": "@ai-sdk/openai-compatible",
-        "options": {"baseURL": os.environ["OPENAI_BASE_URL"], "apiKey": "{env:OPENAI_API_KEY}",
-                    # Counts its model calls toward this run's cost.
-                    "headers": {"X-Codiedev-Run-Id": os.environ["CODIEDEV_RUN_ID"]}},
-        "models": {MODEL: {}},
-    }},
-}
-json.dump(config, open(f"{repo_dir}/opencode.json", "w"))
-subprocess.run(["/agent/node_modules/.bin/opencode", "run", "--model", f"codiedev/{MODEL}", prompt],
-               cwd=repo_dir, check=True, timeout=45 * 60)
+import subprocess
+# Uses CODIEDEV_MODEL; add "--model", "codiedev/<id>" for another approved model.
+codie = ["/agent/node_modules/.bin/codie", "run", prompt]           # OpenCode
+# codie = ["/agent/node_modules/.bin/codie", "--pi", "-p", prompt]  # pi
+subprocess.run(codie, cwd=repo_dir, check=True, timeout=45 * 60)
 ```
+
+Locally, `codiedev agents run --local` runs the same `codie` on your sign-in.
+Any other tool that speaks the OpenAI API (aider, Codex CLI…) works too: point
+it at `OPENAI_BASE_URL` with `OPENAI_API_KEY` and send the run-id header.
 
 Keep the tool's own time limit under the run's, so the agent can still write
 its output. Git is installed; clone with a token from secrets
