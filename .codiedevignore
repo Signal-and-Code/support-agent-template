@@ -1,0 +1,4 @@
+samples/
+.env.example
+__pycache__/
+fake_helpdesk/send_ticket.py

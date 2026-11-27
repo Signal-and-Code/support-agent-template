@@ -1,0 +1,9 @@
+{
+  "sam@example.com": [
+    {"id": "1021", "subject": "How do I add my accountant?", "status": "solved", "created": "2026-09-14", "summary": "Asked how to invite an accountant. Sent the Settings > Team steps."},
+    {"id": "1188", "subject": "Card declined on renewal", "status": "solved", "created": "2026-10-02", "summary": "Renewal failed, card expired. Customer updated the card the same day."}
+  ],
+  "priya@example.org": [
+    {"id": "1104", "subject": "QuickBooks sync stopped", "status": "solved", "created": "2026-10-20", "summary": "Sync token expired. Reconnected under Settings > Integrations."}
+  ]
+}
